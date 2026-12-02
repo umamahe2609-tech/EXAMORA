@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Exam Result</title>
+
+    <link rel="stylesheet"
+          href="/css/style.css">
+
+    <style>
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            min-height: 100vh;
+        }
+
+        .result-container {
+            max-width: 700px;
+            margin: 50px auto;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .result-container h1 {
+            color: #1f3c88;
+            margin-bottom: 10px;
+        }
+
+        .result-container h2 {
+            color: #333;
+            margin-bottom: 25px;
+        }
+
+        .result-card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            text-align: left;
+        }
+
+        .success-message {
+            text-align: center;
+            color: #1f3c88;
+            margin-bottom: 25px;
+        }
+
+        .success-message h3 {
+            margin-bottom: 5px;
+        }
+
+        .student-info {
+            background: #f4f6f9;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .student-info p {
+            margin: 8px 0;
+        }
+
+        .score-box {
+            text-align: center;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+            background: #f4f6f9;
+        }
+
+        .score-box h2 {
+            margin: 0;
+            color: #1f3c88;
+            font-size: 32px;
+        }
+
+        .percentage {
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        .status {
+            text-align: center;
+            font-size: 22px;
+            font-weight: bold;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .pass {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .fail {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .details p {
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .button-container {
+            margin-top: 25px;
+            text-align: center;
+        }
+
+        button {
+            padding: 12px 20px;
+            margin: 5px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            background: #1f3c88;
+            color: white;
+        }
+
+        button:hover {
+            background: #162d68;
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <div class="result-container">
+
+
+        <h1>
+            Online Exam System
+        </h1>
+
+
+        <h2>
+            Exam Result
+        </h2>
+
+
+        <div id="resultBox">
+
+            <p>
+                Loading result...
+            </p>
+
+        </div>
+
+
+        <div class="button-container">
+
+            <button onclick="goToDashboard()">
+                Back to Dashboard
+            </button>
+
+            <button onclick="logout()">
+                Logout
+            </button>
+
+        </div>
+
+
+    </div>
+
+
+    <script>
+
+
+        // ==========================================
+        // LOAD RESULT
+        // ==========================================
+
+        async function loadResult() {
+
+            const storedResult =
+                localStorage.getItem("examResult");
+
+
+            if (!storedResult) {
+
+                document.getElementById(
+                    "resultBox"
+                ).innerHTML = `
+
+                    <div class="result-card">
+
+                        <p>
+                            No result found.
+                        </p>
+
+                    </div>
+
+                `;
+
+                return;
+            }
+
+
+            try {
+
+                const result =
+                    JSON.parse(storedResult);
+
+
+                // ==========================================
+                // GET LOGGED-IN USER
+                // ==========================================
+
+                const userId =
+                    localStorage.getItem("userId");
+
+
+                // ==========================================
+                // GET CURRENT RESULT
+                // ==========================================
+
+                const response =
+                    await fetch(
+                        `/api/results/${result.id}`
+                    );
+
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        "Unable to load result"
+                    );
+
+                }
+
+
+                const savedResult =
+                    await response.json();
+
+
+                // ==========================================
+                // GET EXAM DETAILS
+                // ==========================================
+
+                const examResponse =
+                    await fetch(
+                        `/api/exams/${savedResult.examId}`
+                    );
+
+
+                if (!examResponse.ok) {
+
+                    throw new Error(
+                        "Unable to load exam details"
+                    );
+
+                }
+
+
+                const exam =
+                    await examResponse.json();
+
+
+                // ==========================================
+                // CREATE RESULT DISPLAY DATA
+                // ==========================================
+
+                const currentResult = {
+
+                    resultId:
+                        savedResult.id,
+
+                    studentName:
+                        localStorage.getItem("userName"),
+
+                    studentEmail:
+                        localStorage.getItem("userEmail"),
+
+                    examTitle:
+                        exam.title,
+
+                    score:
+                        savedResult.score,
+
+                    totalQuestions:
+                        savedResult.totalQuestions,
+
+                    percentage:
+                        savedResult.totalQuestions > 0
+                            ? (
+                                savedResult.score /
+                                savedResult.totalQuestions
+                            ) * 100
+                            : 0,
+
+                    status:
+                        savedResult.totalQuestions > 0 &&
+                        (
+                            savedResult.score /
+                            savedResult.totalQuestions
+                        ) * 100 >= 40
+                            ? "Pass"
+                            : "Fail"
+                };
+
+
+                // ==========================================
+                // FORMAT PERCENTAGE
+                // ==========================================
+
+                const percentage =
+                    Number(
+                        currentResult.percentage
+                    ).toFixed(1);
+
+
+                // ==========================================
+                // STATUS
+                // ==========================================
+
+                const status =
+                    currentResult.status;
+
+
+                const statusClass =
+                    status === "Pass"
+                        ? "pass"
+                        : "fail";
+
+
+                // ==========================================
+                // DISPLAY RESULT
+                // ==========================================
+
+                document.getElementById(
+                    "resultBox"
+                ).innerHTML = `
+
+                    <div class="result-card">
+
+
+                        <div class="success-message">
+
+                            <h3>
+                                Exam Completed Successfully!
+                            </h3>
+
+                            <p>
+                                Your result has been recorded.
+                            </p>
+
+                        </div>
+
+
+                        <!-- STUDENT INFORMATION -->
+
+                        <div class="student-info">
+
+                            <p>
+
+                                <strong>
+                                    Student:
+                                </strong>
+
+                                ${currentResult.studentName}
+
+                            </p>
+
+
+                            <p>
+
+                                <strong>
+                                    Email:
+                                </strong>
+
+                                ${currentResult.studentEmail}
+
+                            </p>
+
+
+                            <p>
+
+                                <strong>
+                                    Exam:
+                                </strong>
+
+                                ${currentResult.examTitle}
+
+                            </p>
+
+                        </div>
+
+
+                        <!-- SCORE -->
+
+                        <div class="score-box">
+
+                            <h2>
+
+                                ${currentResult.score}
+                                /
+                                ${currentResult.totalQuestions}
+
+                            </h2>
+
+                            <p>
+                                Score
+                            </p>
+
+                        </div>
+
+
+                        <!-- PERCENTAGE -->
+
+                        <div class="percentage">
+
+                            Percentage:
+                            ${percentage}%
+
+                        </div>
+
+
+                        <!-- STATUS -->
+
+                        <div class="status ${statusClass}">
+
+                            ${status}
+
+                        </div>
+
+
+                        <!-- OTHER DETAILS -->
+
+                        <div class="details">
+
+                            <p>
+
+                                <strong>
+                                    Result ID:
+                                </strong>
+
+                                ${currentResult.resultId}
+
+                            </p>
+
+
+                            <p>
+
+                                <strong>
+                                    Total Questions:
+                                </strong>
+
+                                ${currentResult.totalQuestions}
+
+                            </p>
+
+
+                            <p>
+
+                                <strong>
+                                    Correct Answers:
+                                </strong>
+
+                                ${currentResult.score}
+
+                            </p>
+
+
+                        </div>
+
+
+                    </div>
+
+                `;
+
+
+            } catch (error) {
+
+
+                console.error(
+                    "Result loading error:",
+                    error
+                );
+
+
+                document.getElementById(
+                    "resultBox"
+                ).innerHTML = `
+
+                    <div class="result-card">
+
+                        <p>
+                            Unable to display result.
+                        </p>
+
+                    </div>
+
+                `;
+
+            }
+
+        }
+
+
+        // ==========================================
+        // BACK TO DASHBOARD
+        // ==========================================
+
+        function goToDashboard() {
+
+            window.location.href =
+                "/dashboard.html";
+
+        }
+
+
+        // ==========================================
+        // LOGOUT
+        // ==========================================
+
+        function logout() {
+
+            localStorage.removeItem(
+                "userId"
+            );
+
+            localStorage.removeItem(
+                "userName"
+            );
+
+            localStorage.removeItem(
+                "userEmail"
+            );
+
+            localStorage.removeItem(
+                "examResult"
+            );
+
+
+            window.location.href =
+                "/login.html";
+
+        }
+
+
+        // ==========================================
+        // LOAD RESULT WHEN PAGE OPENS
+        // ==========================================
+
+        loadResult();
+
+
+    </script>
+
+
+</body>
+
+</html>

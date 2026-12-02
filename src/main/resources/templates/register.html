@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration - Online Exam Portal</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+    <header class="navbar">
+        <div class="nav-container">
+            <a th:href="@{/}" class="brand">
+                <span class="brand-icon">🎓</span>
+                <span>Online Exam Portal</span>
+            </a>
+            <ul class="nav-links">
+                <li><a th:href="@{/}">Home</a></li>
+                <li><a th:href="@{/login}">Student Login</a></li>
+                <li><a th:href="@{/admin/login}">Admin Login</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <!-- Registration Card -->
+    <div class="auth-wrapper">
+        <div class="auth-card">
+            <h2>Student Registration</h2>
+            <p class="auth-subtitle">Create your student account to start taking online exams</p>
+
+            <!-- Error Notification -->
+            <div th:if="${error}" class="alert alert-danger">
+                <span>⚠️</span>
+                <span th:text="${error}"></span>
+            </div>
+
+            <!-- Registration Form -->
+            <form th:action="@{/register}" method="post">
+                <div class="form-group">
+                    <label class="form-label" for="name">Full Name</label>
+                    <input type="text" id="name" name="name" class="form-control" placeholder="e.g. John Doe" required autofocus>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="email">Email Address</label>
+                    <input type="email" id="email" name="email" class="form-control" placeholder="e.g. student@example.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="password">Password</label>
+                    <input type="password" id="password" name="password" class="form-control" placeholder="Choose a secure password" required minlength="4">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="confirmPassword">Confirm Password</label>
+                    <input type="password" id="confirmPassword" name="confirmPassword" class="form-control" placeholder="Re-enter your password" required minlength="4">
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top: 1rem;">Create Account</button>
+
+                <div class="form-footer">
+                    Already registered? <a th:href="@{/login}">Login here</a>
+                </div>
+                <div class="form-footer" style="margin-top: 0.5rem;">
+                    <a th:href="@{/}" style="color: var(--text-muted); font-weight: normal;">&larr; Back to Home</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2026 Online Examination System.</p>
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Create Exam</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <h1>Create New Exam</h1>
+
+    <form id="createExamForm">
+
+        <label>Exam Title</label>
+        <input
+            type="text"
+            id="title"
+            placeholder="Enter exam title"
+            required
+        >
+
+        <label>Description</label>
+        <textarea
+            id="description"
+            placeholder="Enter exam description"
+            required
+        ></textarea>
+
+        <label>Duration (minutes)</label>
+        <input
+            type="number"
+            id="duration"
+            placeholder="Enter duration"
+            min="1"
+            required
+        >
+
+        <button type="submit">
+            Create Exam
+        </button>
+
+    </form>
+
+    <p id="message"></p>
+
+    <br>
+
+    <button onclick="goBack()">
+        Back to Dashboard
+    </button>
+
+</div>
+
+
+<script>
+
+document.getElementById("createExamForm").addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const title = document.getElementById("title").value;
+    const description = document.getElementById("description").value;
+    const duration = Number(document.getElementById("duration").value);
+
+    const examData = {
+        title: title,
+        description: description,
+        duration: duration
+    };
+
+    try {
+
+        const response = await fetch("/api/exams", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify(examData)
+        });
+
+        if (!response.ok) {
+
+            document.getElementById("message").innerText =
+                "Failed to create exam.";
+
+            return;
+        }
+
+        const exam = await response.json();
+
+        document.getElementById("message").innerText =
+            "Exam created successfully! Exam ID: " + exam.id;
+
+        document.getElementById("createExamForm").reset();
+
+    } catch (error) {
+
+        console.error(error);
+
+        document.getElementById("message").innerText =
+            "Unable to connect to server.";
+    }
+
+});
+
+
+function goBack() {
+
+    window.location.href = "admin-dashboard.html";
+
+}
+
+</script>
+
+</body>
+
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Available Exams - Online Exam Portal</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+    <header class="navbar">
+        <div class="nav-container">
+            <a th:href="@{/}" class="brand">
+                <span class="brand-icon">🎓</span>
+                <span>Online Exam Portal</span>
+            </a>
+            <ul class="nav-links">
+                <li><a th:href="@{/dashboard}">Dashboard</a></li>
+                <li><a th:href="@{/exams}" class="active">Available Exams</a></li>
+                <li><a th:href="@{/profile}">My Profile</a></li>
+                <li><a th:href="@{/logout}" class="btn btn-sm btn-secondary">Logout</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <div style="margin-bottom: 2rem;">
+            <h1 style="font-size: 2rem; color: var(--text-main); margin-bottom: 0.5rem;">Available Examinations</h1>
+            <p style="color: var(--text-muted); font-size: 1.05rem;">
+                Select an exam below to begin. Make sure you are in a quiet environment before starting your timed assessment.
+            </p>
+        </div>
+
+        <!-- Empty State -->
+        <div th:if="${#lists.isEmpty(exams)}" class="card" style="text-align: center; padding: 3rem;">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">📋</div>
+            <h3>No Exams Available</h3>
+            <p style="color: var(--text-muted); margin-bottom: 1.5rem;">There are currently no active exams configured in the system.</p>
+            <a th:href="@{/dashboard}" class="btn btn-secondary">Back to Dashboard</a>
+        </div>
+
+        <!-- Exams Grid -->
+        <div class="exam-grid" th:unless="${#lists.isEmpty(exams)}">
+            <div th:each="exam : ${exams}" class="exam-item-card">
+                <div>
+                    <h3 class="exam-title" th:text="${exam.title}">Exam Title</h3>
+                    <p class="exam-desc" th:text="${exam.description}">Exam Description</p>
+                </div>
+
+                <div style="margin-top: 1.5rem;">
+                    <div class="exam-meta">
+                        <span class="badge badge-warning">
+                            ⏱️ <span th:text="${exam.duration}">15</span> mins
+                        </span>
+                        <span class="badge badge-primary">
+                            ❓ <span th:text="${questionCounts.get(exam.id) != null ? questionCounts.get(exam.id) : 0}">5</span> Questions
+                        </span>
+                    </div>
+
+                    <a th:href="@{'/exam/' + ${exam.id}}" class="btn btn-primary btn-block btn-lg">
+                        Take Exam &rarr;
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2026 Online Examination System.</p>
+    </footer>
+
+</body>
+</html>

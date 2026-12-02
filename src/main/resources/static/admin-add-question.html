@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Add Question</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <h1>Add Question</h1>
+
+    <form id="questionForm">
+
+        <label>Select Exam</label>
+
+        <select id="examId" required>
+            <option value="">Select an exam</option>
+        </select>
+
+
+        <label>Question</label>
+
+        <textarea
+            id="questionText"
+            placeholder="Enter your question"
+            required>
+        </textarea>
+
+
+        <label>Option A</label>
+
+        <input
+            type="text"
+            id="optionA"
+            placeholder="Enter option A"
+            required
+        >
+
+
+        <label>Option B</label>
+
+        <input
+            type="text"
+            id="optionB"
+            placeholder="Enter option B"
+            required
+        >
+
+
+        <label>Option C</label>
+
+        <input
+            type="text"
+            id="optionC"
+            placeholder="Enter option C"
+            required
+        >
+
+
+        <label>Option D</label>
+
+        <input
+            type="text"
+            id="optionD"
+            placeholder="Enter option D"
+            required
+        >
+
+
+        <label>Correct Answer</label>
+
+        <select id="correctAnswer" required>
+
+            <option value="">
+                Select correct answer
+            </option>
+
+            <option value="A">A</option>
+            <option value="B">B</option>
+            <option value="C">C</option>
+            <option value="D">D</option>
+
+        </select>
+
+
+        <button type="submit">
+            Add Question
+        </button>
+
+    </form>
+
+
+    <p id="message"></p>
+
+
+    <br>
+
+
+    <button onclick="goBack()">
+        Back to Dashboard
+    </button>
+
+</div>
+
+
+<script>
+
+
+// Load all exams when page opens
+
+async function loadExams() {
+
+    try {
+
+        const response = await fetch("/api/exams");
+
+        const exams = await response.json();
+
+        const examSelect =
+            document.getElementById("examId");
+
+
+        exams.forEach(function(exam) {
+
+            const option =
+                document.createElement("option");
+
+            option.value = exam.id;
+
+            option.textContent =
+                exam.title + " (ID: " + exam.id + ")";
+
+            examSelect.appendChild(option);
+
+        });
+
+    } catch (error) {
+
+        console.error(error);
+
+        document.getElementById("message").innerText =
+            "Unable to load exams.";
+
+    }
+
+}
+
+
+// Add question
+
+document.getElementById("questionForm")
+.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+
+    const examId =
+        Number(document.getElementById("examId").value);
+
+    const questionText =
+        document.getElementById("questionText").value;
+
+    const optionA =
+        document.getElementById("optionA").value;
+
+    const optionB =
+        document.getElementById("optionB").value;
+
+    const optionC =
+        document.getElementById("optionC").value;
+
+    const optionD =
+        document.getElementById("optionD").value;
+
+    const correctAnswer =
+        document.getElementById("correctAnswer").value;
+
+
+    const questionData = {
+
+        examId: examId,
+
+        questionText: questionText,
+
+        optionA: optionA,
+
+        optionB: optionB,
+
+        optionC: optionC,
+
+        optionD: optionD,
+
+        correctAnswer: correctAnswer
+
+    };
+
+
+    try {
+
+        const response = await fetch("/api/questions", {
+
+            method: "POST",
+
+            headers: {
+
+                "Content-Type":
+                    "application/json"
+
+            },
+
+            body:
+                JSON.stringify(questionData)
+
+        });
+
+
+        if (!response.ok) {
+
+            document.getElementById("message")
+                .innerText =
+                "Failed to add question.";
+
+            return;
+
+        }
+
+
+        const question =
+            await response.json();
+
+
+        document.getElementById("message")
+            .innerText =
+            "Question added successfully! Question ID: "
+            + question.id;
+
+
+        document.getElementById("questionForm")
+            .reset();
+
+
+    } catch (error) {
+
+        console.error(error);
+
+        document.getElementById("message")
+            .innerText =
+            "Unable to connect to server.";
+
+    }
+
+});
+
+
+// Back to admin dashboard
+
+function goBack() {
+
+    window.location.href =
+        "admin-dashboard.html";
+
+}
+
+
+// Load exams
+
+loadExams();
+
+</script>
+
+</body>
+
+</html>

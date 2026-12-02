@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Manage Exams</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <h1>Manage Exams</h1>
+
+    <div id="examList">
+        Loading exams...
+    </div>
+
+    <br>
+
+    <button onclick="goBack()">
+        Back to Dashboard
+    </button>
+
+</div>
+
+
+<script>
+
+async function loadExams() {
+
+    try {
+
+        const response = await fetch("/api/exams");
+
+        if (!response.ok) {
+
+            document.getElementById("examList").innerText =
+                "Failed to load exams.";
+
+            return;
+        }
+
+        const exams = await response.json();
+
+        const examList =
+            document.getElementById("examList");
+
+        examList.innerHTML = "";
+
+        if (exams.length === 0) {
+
+            examList.innerHTML =
+                "<p>No exams available.</p>";
+
+            return;
+        }
+
+
+        exams.forEach(function(exam) {
+
+            const examCard =
+                document.createElement("div");
+
+            examCard.style.border = "1px solid #ccc";
+            examCard.style.padding = "15px";
+            examCard.style.marginBottom = "15px";
+            examCard.style.borderRadius = "8px";
+
+
+            examCard.innerHTML = `
+
+                <h2>${exam.title}</h2>
+
+                <p>
+                    <strong>Exam ID:</strong>
+                    ${exam.id}
+                </p>
+
+                <p>
+                    <strong>Description:</strong>
+                    ${exam.description}
+                </p>
+
+                <p>
+                    <strong>Duration:</strong>
+                    ${exam.duration} minutes
+                </p>
+
+                <button onclick="deleteExam(${exam.id})">
+                    Delete Exam
+                </button>
+
+            `;
+
+
+            examList.appendChild(examCard);
+
+        });
+
+
+    } catch (error) {
+
+        console.error(error);
+
+        document.getElementById("examList").innerText =
+            "Unable to connect to server.";
+
+    }
+
+}
+
+
+async function deleteExam(examId) {
+
+    const confirmDelete =
+        confirm("Are you sure you want to delete this exam?");
+
+
+    if (!confirmDelete) {
+
+        return;
+
+    }
+
+
+    try {
+
+        const response =
+            await fetch("/api/exams/" + examId, {
+
+                method: "DELETE"
+
+            });
+
+
+        if (!response.ok) {
+
+            alert("Failed to delete exam.");
+
+            return;
+
+        }
+
+
+        alert("Exam deleted successfully!");
+
+        loadExams();
+
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert("Unable to connect to server.");
+
+    }
+
+}
+
+
+function goBack() {
+
+    window.location.href =
+        "admin-dashboard.html";
+
+}
+
+
+loadExams();
+
+</script>
+
+</body>
+
+</html>

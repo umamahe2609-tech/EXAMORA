@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Student Dashboard</title>
+
+    <link rel="stylesheet"
+          href="/css/style.css">
+
+    <style>
+
+        html {
+            scroll-behavior: auto;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+        }
+
+        .dashboard-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+
+        .dashboard-header {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .dashboard-header h1 {
+            margin-top: 0;
+            color: #1f3c88;
+        }
+
+        .student-info {
+            color: #555;
+        }
+
+        .section {
+            background: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .section h2 {
+            color: #1f3c88;
+            margin-top: 0;
+        }
+
+        .exam-card {
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .exam-card h2 {
+            color: #333;
+            margin-top: 0;
+        }
+
+        .exam-info {
+            background: #f4f6f9;
+            padding: 10px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        .exam-info p {
+            margin: 7px 0;
+        }
+
+        .start-button {
+            background: #1f3c88;
+            color: white;
+            border: none;
+            padding: 11px 18px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .start-button:hover {
+            background: #162d68;
+        }
+
+        .result-card {
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .result-card h3 {
+            color: #333;
+            margin-top: 0;
+        }
+
+        .score {
+            font-size: 18px;
+            font-weight: bold;
+            color: #1f3c88;
+        }
+
+        .pass {
+            color: #2e7d32;
+            font-weight: bold;
+        }
+
+        .fail {
+            color: #c62828;
+            font-weight: bold;
+        }
+
+        .logout-button {
+            background: #c62828;
+            color: white;
+            border: none;
+            padding: 11px 18px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .logout-button:hover {
+            background: #a91f1f;
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+    <div class="dashboard-container">
+
+        <!-- =====================================================
+             DASHBOARD HEADER
+             ===================================================== -->
+
+        <div class="dashboard-header">
+
+            <h1>
+                Student Dashboard
+            </h1>
+
+            <div class="student-info">
+
+                <p>
+
+                    <strong>
+                        Student:
+                    </strong>
+
+                    <span id="studentName">
+                        Loading...
+                    </span>
+
+                </p>
+
+                <p>
+
+                    <strong>
+                        Email:
+                    </strong>
+
+                    <span id="studentEmail">
+                        Loading...
+                    </span>
+
+                </p>
+
+            </div>
+
+            <button
+                class="logout-button"
+                onclick="logout()">
+
+                Logout
+
+            </button>
+
+        </div>
+
+
+        <!-- =====================================================
+             AVAILABLE EXAMS
+             ===================================================== -->
+
+        <div class="section">
+
+            <h2>
+                Available Exams
+            </h2>
+
+            <p id="examListMessage">
+                Loading exams...
+            </p>
+
+            <div id="examContainer"></div>
+
+        </div>
+
+
+        <!-- =====================================================
+             PREVIOUS RESULTS
+             ===================================================== -->
+
+        <div class="section">
+
+            <h2>
+                Previous Results
+            </h2>
+
+            <p id="resultMessage">
+                Loading previous results...
+            </p>
+
+            <div id="resultContainer"></div>
+
+        </div>
+
+    </div>
+
+
+<script>
+
+    // =====================================================
+    // ALWAYS START DASHBOARD AT TOP
+    // =====================================================
+
+    if ("scrollRestoration" in history) {
+        history.scrollRestoration = "manual";
+    }
+
+    function goToTop() {
+
+        window.scrollTo({
+            top: 0,
+            left: 0,
+            behavior: "auto"
+        });
+
+        document.documentElement.scrollTop = 0;
+        document.body.scrollTop = 0;
+    }
+
+
+    // Run immediately
+    goToTop();
+
+
+    // Run after browser has rendered
+    requestAnimationFrame(function () {
+
+        goToTop();
+
+        requestAnimationFrame(function () {
+
+            goToTop();
+
+        });
+
+    });
+
+
+    // =====================================================
+    // GET LOGGED-IN STUDENT INFORMATION
+    // =====================================================
+
+    const userId =
+        localStorage.getItem("userId");
+
+    const userName =
+        localStorage.getItem("userName");
+
+    const userEmail =
+        localStorage.getItem("userEmail");
+
+
+    // =====================================================
+    // CHECK LOGIN
+    // =====================================================
+
+    if (!userId || !userEmail) {
+
+        window.location.replace(
+            "/login.html"
+        );
+
+    }
+
+
+    // =====================================================
+    // DISPLAY STUDENT INFORMATION
+    // =====================================================
+
+    document.getElementById(
+        "studentName"
+    ).innerText =
+        userName || "Student";
+
+
+    document.getElementById(
+        "studentEmail"
+    ).innerText =
+        userEmail || "";
+
+
+    // =====================================================
+    // LOAD AVAILABLE EXAMS
+    // =====================================================
+
+    async function loadExams() {
+
+        try {
+
+            const response =
+                await fetch(
+                    "/api/exams"
+                );
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    "Failed to load exams"
+                );
+
+            }
+
+
+            const exams =
+                await response.json();
+
+
+            const container =
+                document.getElementById(
+                    "examContainer"
+                );
+
+
+            const message =
+                document.getElementById(
+                    "examListMessage"
+                );
+
+
+            container.innerHTML = "";
+
+
+            // =================================================
+            // NO EXAMS
+            // =================================================
+
+            if (exams.length === 0) {
+
+                message.innerText =
+                    "No exams are available.";
+
+                return;
+
+            }
+
+
+            message.innerText = "";
+
+
+            // =================================================
+            // CREATE EXAM CARDS
+            // =================================================
+
+            for (
+                const exam of exams
+            ) {
+
+                const card =
+                    document.createElement(
+                        "div"
+                    );
+
+
+                card.className =
+                    "exam-card";
+
+
+                let questionCount = 0;
+
+
+                // =================================================
+                // LOAD QUESTIONS
+                // =================================================
+
+                try {
+
+                    const questionResponse =
+                        await fetch(
+                            "/api/questions/exam/"
+                            + exam.id
+                        );
+
+
+                    if (
+                        questionResponse.ok
+                    ) {
+
+                        const questions =
+                            await questionResponse.json();
+
+
+                        questionCount =
+                            questions.length;
+
+                    }
+
+                }
+
+                catch (error) {
+
+                    console.error(
+                        "Error loading questions:",
+                        error
+                    );
+
+                }
+
+
+                // =================================================
+                // DISPLAY EXAM
+                // =================================================
+
+                card.innerHTML = `
+
+                    <h2>
+                        ${exam.title}
+                    </h2>
+
+                    <p>
+                        ${
+                            exam.description ||
+                            "No description available."
+                        }
+                    </p>
+
+                    <div class="exam-info">
+
+                        <p>
+
+                            <strong>
+                                Duration:
+                            </strong>
+
+                            ${
+                                exam.duration ||
+                                "Not specified"
+                            }
+
+                            minutes
+
+                        </p>
+
+                        <p>
+
+                            <strong>
+                                Questions:
+                            </strong>
+
+                            ${questionCount}
+
+                        </p>
+
+                    </div>
+
+                    <button
+                        class="start-button"
+                        onclick="startExam(${exam.id})">
+
+                        Start Exam
+
+                    </button>
+
+                `;
+
+
+                container.appendChild(
+                    card
+                );
+
+            }
+
+        }
+
+        catch (error) {
+
+            console.error(
+                "Error loading exams:",
+                error
+            );
+
+
+            document.getElementById(
+                "examListMessage"
+            ).innerText =
+                "Unable to load exams.";
+
+        }
+
+    }
+
+
+    // =====================================================
+    // START EXAM
+    // =====================================================
+
+    function startExam(
+        examId
+    ) {
+
+        window.location.href =
+            "/exam.html?examId="
+            + examId;
+
+    }
+
+
+    // =====================================================
+    // LOAD MY PREVIOUS RESULTS
+    // =====================================================
+
+    async function loadResults() {
+
+        try {
+
+            const response =
+                await fetch(
+                    "/api/results/my"
+                );
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    "Failed to load results"
+                );
+
+            }
+
+
+            const results =
+                await response.json();
+
+
+            const container =
+                document.getElementById(
+                    "resultContainer"
+                );
+
+
+            const message =
+                document.getElementById(
+                    "resultMessage"
+                );
+
+
+            container.innerHTML = "";
+
+
+            // =================================================
+            // NO RESULTS
+            // =================================================
+
+            if (
+                results.length === 0
+            ) {
+
+                message.innerText =
+                    "No previous exam results.";
+
+                return;
+
+            }
+
+
+            message.innerText = "";
+
+
+            // =================================================
+            // DISPLAY RESULTS
+            // =================================================
+
+            results.forEach(
+                result => {
+
+                    const card =
+                        document.createElement(
+                            "div"
+                        );
+
+
+                    card.className =
+                        "result-card";
+
+
+                    const statusClass =
+                        result.status === "Pass"
+                            ? "pass"
+                            : "fail";
+
+
+                    const percentage =
+                        Number(
+                            result.percentage
+                        ).toFixed(2);
+
+
+                    card.innerHTML = `
+
+                        <h3>
+                            ${result.examTitle}
+                        </h3>
+
+                        <p class="score">
+
+                            Score:
+                            ${result.score}
+                            /
+                            ${result.totalQuestions}
+
+                        </p>
+
+                        <p>
+
+                            <strong>
+                                Percentage:
+                            </strong>
+
+                            ${percentage}%
+
+                        </p>
+
+                        <p>
+
+                            <strong>
+                                Status:
+                            </strong>
+
+                            <span
+                                class="${statusClass}">
+
+                                ${result.status}
+
+                            </span>
+
+                        </p>
+
+                    `;
+
+
+                    container.appendChild(
+                        card
+                    );
+
+                }
+            );
+
+        }
+
+        catch (error) {
+
+            console.error(
+                "Error loading previous results:",
+                error
+            );
+
+
+            document.getElementById(
+                "resultMessage"
+            ).innerText =
+                "Unable to load previous results.";
+
+        }
+
+    }
+
+
+    // =====================================================
+    // LOGOUT
+    // =====================================================
+
+    async function logout() {
+
+        try {
+
+            await fetch(
+                "/api/auth/logout",
+                {
+                    method: "POST"
+                }
+            );
+
+        }
+
+        catch (error) {
+
+            console.error(
+                "Logout error:",
+                error
+            );
+
+        }
+
+
+        localStorage.removeItem(
+            "userId"
+        );
+
+
+        localStorage.removeItem(
+            "userName"
+        );
+
+
+        localStorage.removeItem(
+            "userEmail"
+        );
+
+
+        localStorage.removeItem(
+            "examResult"
+        );
+
+
+        window.location.replace(
+            "/login.html"
+        );
+
+    }
+
+
+    // =====================================================
+    // LOAD DASHBOARD DATA
+    // =====================================================
+
+    async function loadDashboard() {
+
+        await Promise.all([
+            loadExams(),
+            loadResults()
+        ]);
+
+
+        // =================================================
+        // IMPORTANT:
+        // AFTER ALL DYNAMIC CONTENT IS LOADED,
+        // FORCE THE PAGE BACK TO THE TOP.
+        // =================================================
+
+        goToTop();
+
+
+        requestAnimationFrame(function () {
+
+            goToTop();
+
+        });
+
+    }
+
+
+    // =====================================================
+    // START DASHBOARD
+    // =====================================================
+
+    loadDashboard();
+
+</script>
+
+
+</body>
+
+</html>

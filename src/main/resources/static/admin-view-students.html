@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>View Students</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <h1>Registered Students</h1>
+
+    <div id="studentList">
+        Loading students...
+    </div>
+
+    <br>
+
+    <button onclick="goBack()">
+        Back to Dashboard
+    </button>
+
+</div>
+
+
+<script>
+
+async function loadStudents() {
+
+    try {
+
+        const response = await fetch("/api/users");
+
+        if (!response.ok) {
+
+            document.getElementById("studentList").innerText =
+                "Failed to load students.";
+
+            return;
+        }
+
+        const students = await response.json();
+
+        const studentList =
+            document.getElementById("studentList");
+
+        studentList.innerHTML = "";
+
+        if (students.length === 0) {
+
+            studentList.innerHTML =
+                "<p>No registered students found.</p>";
+
+            return;
+        }
+
+
+        students.forEach(function(student) {
+
+            const studentCard =
+                document.createElement("div");
+
+            studentCard.style.border = "1px solid #ccc";
+            studentCard.style.padding = "15px";
+            studentCard.style.marginBottom = "15px";
+            studentCard.style.borderRadius = "8px";
+
+
+            studentCard.innerHTML = `
+
+                <h2>${student.name}</h2>
+
+                <p>
+                    <strong>Student ID:</strong>
+                    ${student.id}
+                </p>
+
+                <p>
+                    <strong>Email:</strong>
+                    ${student.email}
+                </p>
+
+            `;
+
+
+            studentList.appendChild(studentCard);
+
+        });
+
+
+    } catch (error) {
+
+        console.error(error);
+
+        document.getElementById("studentList").innerText =
+            "Unable to connect to server.";
+
+    }
+
+}
+
+
+function goBack() {
+
+    window.location.href =
+        "admin-dashboard.html";
+
+}
+
+
+loadStudents();
+
+</script>
+
+</body>
+
+</html>

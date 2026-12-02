@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - Online Exam Portal</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+    <header class="navbar">
+        <div class="nav-container">
+            <a th:href="@{/}" class="brand">
+                <span class="brand-icon">🛡️</span>
+                <span>Admin Portal</span>
+            </a>
+            <ul class="nav-links">
+                <li><a th:href="@{/}">Home</a></li>
+                <li><a th:href="@{/login}">Student Login</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <!-- Admin Login Card -->
+    <div class="auth-wrapper">
+        <div class="auth-card" style="border-top: 4px solid var(--primary);">
+            <div style="text-align: center; margin-bottom: 1rem;">
+                <span style="font-size: 2.5rem;">🔒</span>
+            </div>
+            <h2>Admin Login</h2>
+            <p class="auth-subtitle">Restricted access for examination instructors and administrators</p>
+
+            <!-- Alerts -->
+            <div th:if="${error}" class="alert alert-danger">
+                <span>⚠️</span>
+                <span th:text="${error}"></span>
+            </div>
+            <div th:if="${info}" class="alert alert-info">
+                <span>ℹ️</span>
+                <span th:text="${info}"></span>
+            </div>
+
+            <!-- Login Form -->
+            <form th:action="@{/admin/login}" method="post">
+                <div class="form-group">
+                    <label class="form-label" for="email">Admin Email</label>
+                    <input type="email" id="email" name="email" class="form-control" placeholder="admin@exam.com" required autofocus>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="password">Admin Password</label>
+                    <input type="password" id="password" name="password" class="form-control" placeholder="Enter admin password" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top: 1rem;">Login to Admin Panel</button>
+
+                <div class="form-footer" style="background: #f8fafc; padding: 0.85rem; border-radius: var(--radius-sm); margin-top: 1.5rem;">
+                    <small style="color: var(--text-muted); display: block;">Default credentials:</small>
+                    <small style="font-weight: 600; color: var(--text-main);">admin@exam.com / admin123</small>
+                </div>
+
+                <div class="form-footer" style="margin-top: 1rem;">
+                    <a th:href="@{/login}">&larr; Switch to Student Login</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2026 Online Examination System &bull; Admin Portal</p>
+    </footer>
+
+</body>
+</html>

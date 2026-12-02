@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Results - Admin Portal</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+    <header class="navbar" style="border-bottom: 2px solid var(--primary);">
+        <div class="nav-container">
+            <a th:href="@{/admin/dashboard}" class="brand">
+                <span class="brand-icon">🛡️</span>
+                <span>Admin Portal</span>
+            </a>
+            <ul class="nav-links">
+                <li><a th:href="@{/admin/dashboard}">Dashboard</a></li>
+                <li><a th:href="@{/admin/exams}">Manage Exams</a></li>
+                <li><a th:href="@{/admin/questions}">Manage Questions</a></li>
+                <li><a th:href="@{/admin/results}" class="active">Student Results</a></li>
+                <li><a th:href="@{/logout}" class="btn btn-sm btn-secondary">Logout</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <h1 style="font-size: 1.85rem; color: var(--text-main); margin-bottom: 0.25rem;">Student Examination Results</h1>
+                <p style="color: var(--text-muted);">Real-time log of all completed tests across all registered students.</p>
+            </div>
+            <div>
+                <span class="badge badge-primary" style="font-size: 1rem; padding: 0.5rem 1rem;" th:text="${#lists.size(results)} + ' Submissions Recorded'">
+                    0 Submissions
+                </span>
+            </div>
+        </div>
+
+        <!-- Results Table Card -->
+        <div class="card">
+            <div th:if="${#lists.isEmpty(results)}" style="text-align: center; padding: 3rem; color: var(--text-muted);">
+                <div style="font-size: 3rem; margin-bottom: 1rem;">📊</div>
+                <h3>No Submissions Yet</h3>
+                <p>No students have completed any examinations yet.</p>
+            </div>
+
+            <div class="table-responsive" th:unless="${#lists.isEmpty(results)}">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Result ID</th>
+                            <th>Student Name</th>
+                            <th>Email Address</th>
+                            <th>Exam Name</th>
+                            <th>Score</th>
+                            <th>Percentage</th>
+                            <th>Status</th>
+                            <th>Submission Time</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="r : ${results}">
+                            <td><code th:text="'#' + ${r.resultId}">#1</code></td>
+                            <td><strong th:text="${r.studentName}">Student Name</strong></td>
+                            <td th:text="${r.studentEmail}">student@exam.com</td>
+                            <td><span class="badge badge-secondary" th:text="${r.examTitle}">Exam Title</span></td>
+                            <td><strong th:text="${r.score}">0</strong> / <span th:text="${r.totalQuestions}">0</span></td>
+                            <td><strong th:text="${#numbers.formatDecimal(r.percentage, 1, 1)}">0.0</strong>%</td>
+                            <td>
+                                <span th:if="${r.status == 'Pass'}" class="badge badge-success">PASSED</span>
+                                <span th:unless="${r.status == 'Pass'}" class="badge badge-danger">FAILED</span>
+                            </td>
+                            <td th:text="${r.resultDate != null ? #temporals.format(r.resultDate, 'dd MMM yyyy, hh:mm a') : '-'}">Date</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2026 Online Examination System &bull; Admin Portal</p>
+    </footer>
+
+</body>
+</html>

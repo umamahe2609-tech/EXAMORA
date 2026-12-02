@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Examination System - Home</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+    <header class="navbar">
+        <div class="nav-container">
+            <a th:href="@{/}" class="brand">
+                <span class="brand-icon">🎓</span>
+                <span>Online Exam Portal</span>
+            </a>
+            <ul class="nav-links">
+                <li><a th:href="@{/}" class="active">Home</a></li>
+                <li th:if="${isLoggedIn and not isAdmin}"><a th:href="@{/dashboard}">Dashboard</a></li>
+                <li th:if="${isLoggedIn and not isAdmin}"><a th:href="@{/exams}">Available Exams</a></li>
+                <li th:if="${isLoggedIn and not isAdmin}"><a th:href="@{/profile}">My Profile</a></li>
+                <li th:if="${isLoggedIn and isAdmin}"><a th:href="@{/admin/dashboard}">Admin Dashboard</a></li>
+                
+                <li th:if="${not isLoggedIn}"><a th:href="@{/login}">Student Login</a></li>
+                <li th:if="${not isLoggedIn}"><a th:href="@{/register}">Register</a></li>
+                <li th:if="${not isLoggedIn}"><a th:href="@{/admin/login}" class="btn btn-sm btn-outline">Admin Portal</a></li>
+                
+                <li th:if="${isLoggedIn}"><a th:href="@{/logout}" class="btn btn-sm btn-secondary">Logout</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- Logout Notice -->
+        <div th:if="${param.logout}" class="alert alert-info">
+            <span>ℹ️</span>
+            <span>You have been logged out successfully.</span>
+        </div>
+
+        <!-- Hero Section -->
+        <section class="hero">
+            <h1>Test Your Knowledge with Confidence</h1>
+            <p>Welcome to the Online Examination System. Take timed multiple-choice tests, test your technical skills, and get instant evaluation results with detailed performance reports.</p>
+            <div class="hero-actions">
+                <a th:if="${not isLoggedIn}" th:href="@{/register}" class="btn btn-primary">Get Started as Student</a>
+                <a th:if="${not isLoggedIn}" th:href="@{/login}" class="btn btn-outline">Student Login</a>
+                <a th:if="${isLoggedIn and not isAdmin}" th:href="@{/exams}" class="btn btn-primary">Browse Available Exams</a>
+                <a th:if="${isLoggedIn and isAdmin}" th:href="@{/admin/dashboard}" class="btn btn-primary">Go to Admin Dashboard</a>
+                <a th:if="${not isLoggedIn}" th:href="@{/admin/login}" class="btn btn-secondary">Admin Login</a>
+            </div>
+        </section>
+
+        <!-- Feature Cards Grid -->
+        <section>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">📚</div>
+                    <h3>Curated Exam Library</h3>
+                    <p>Practice with well-structured exams covering core subjects like Java, OOP, Web Development, and more.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⏱️</div>
+                    <h3>Live Countdown Timer</h3>
+                    <p>Realistic test experience with dynamic per-exam countdown timers and automatic auto-submit safeguards.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h3>Instant Automated Score</h3>
+                    <p>Receive your grading, percentage, and Pass/Fail status immediately upon exam submission.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quick Info Banner -->
+        <section class="card" style="text-align: center; background: #ffffff; padding: 2.5rem 1.5rem;">
+            <h2 style="margin-bottom: 0.75rem; color: #1e3a8a;">Ready to Begin an Assessment?</h2>
+            <p style="color: #64748b; max-width: 600px; margin: 0 auto 1.5rem auto;">Create your free student account in seconds or login to view your upcoming tests and dashboard.</p>
+            <div style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
+                <a th:href="@{/login}" class="btn btn-primary">Student Portal</a>
+                <a th:href="@{/admin/login}" class="btn btn-outline">Admin Portal</a>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2026 Online Examination System. Built with Spring Boot &amp; Thymeleaf.</p>
+    </footer>
+
+</body>
+</html>

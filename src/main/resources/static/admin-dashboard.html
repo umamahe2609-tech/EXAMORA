@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #222;
+        }
+
+
+        /* =========================
+           HEADER
+        ========================= */
+
+        .header {
+            background: #1f3c88;
+            color: white;
+            padding: 18px 40px;
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+        }
+
+        .header-left h1 {
+            margin: 0;
+            font-size: 28px;
+        }
+
+        .header-left p {
+            margin: 6px 0 0;
+            font-size: 15px;
+            opacity: 0.9;
+        }
+
+        .logout-btn {
+            background: #dc3545;
+            color: white;
+
+            border: none;
+            padding: 11px 20px;
+
+            border-radius: 7px;
+
+            cursor: pointer;
+
+            font-size: 15px;
+            font-weight: bold;
+
+            transition: 0.2s;
+        }
+
+        .logout-btn:hover {
+            background: #b02a37;
+        }
+
+
+        /* =========================
+           MAIN CONTAINER
+        ========================= */
+
+        .container {
+            max-width: 1250px;
+            margin: 35px auto;
+            padding: 0 25px;
+        }
+
+
+        /* =========================
+           WELCOME SECTION
+        ========================= */
+
+        .welcome-section {
+            margin-bottom: 25px;
+        }
+
+        .welcome-section h2 {
+            margin: 0;
+            color: #1f3c88;
+            font-size: 24px;
+        }
+
+        .welcome-section p {
+            margin-top: 7px;
+            color: #666;
+        }
+
+
+        /* =========================
+           STATISTICS
+        ========================= */
+
+        .stats-grid {
+            display: grid;
+
+            grid-template-columns:
+                repeat(4, 1fr);
+
+            gap: 20px;
+
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+
+            padding: 25px 20px;
+
+            border-radius: 12px;
+
+            text-align: center;
+
+            box-shadow:
+                0 4px 15px
+                rgba(0,0,0,0.08);
+
+            border: 1px solid #e8e8e8;
+
+            transition: transform 0.2s,
+                        box-shadow 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+
+            box-shadow:
+                0 7px 20px
+                rgba(0,0,0,0.12);
+        }
+
+        .stat-card h3 {
+            margin: 0;
+
+            color: #555;
+
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .stat-card .number {
+            margin-top: 12px;
+
+            font-size: 34px;
+
+            font-weight: bold;
+
+            color: #1f3c88;
+        }
+
+
+        /* =========================
+           SECTION COMMON
+        ========================= */
+
+        .section {
+            background: white;
+
+            padding: 28px;
+
+            border-radius: 12px;
+
+            box-shadow:
+                0 4px 15px
+                rgba(0,0,0,0.08);
+
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            margin: 0 0 22px;
+
+            font-size: 24px;
+
+            color: #222;
+        }
+
+
+        /* =========================
+           ANALYTICS
+        ========================= */
+
+        .analytics-grid {
+            display: grid;
+
+            grid-template-columns:
+                repeat(4, 1fr);
+
+            gap: 20px;
+        }
+
+        .analytics-card {
+            background: #f4f6f9;
+
+            padding: 22px;
+
+            border-radius: 10px;
+
+            text-align: center;
+
+            border: 1px solid #e7e9ed;
+        }
+
+        .analytics-card h3 {
+            margin: 0;
+
+            font-size: 15px;
+
+            color: #555;
+        }
+
+        .analytics-value {
+            margin-top: 10px;
+
+            font-size: 28px;
+
+            font-weight: bold;
+
+            color: #1f3c88;
+        }
+
+
+        /* =========================
+           MANAGEMENT
+        ========================= */
+
+        .button-grid {
+            display: grid;
+
+            grid-template-columns:
+                repeat(3, 1fr);
+
+            gap: 16px;
+        }
+
+        .action-btn {
+            min-height: 58px;
+
+            border: none;
+
+            border-radius: 8px;
+
+            background: #1f3c88;
+
+            color: white;
+
+            font-size: 16px;
+
+            font-weight: bold;
+
+            cursor: pointer;
+
+            transition:
+                background 0.2s,
+                transform 0.2s;
+        }
+
+        .action-btn:hover {
+            background: #162d68;
+
+            transform: translateY(-2px);
+        }
+
+
+        /* =========================
+           FOOTER
+        ========================= */
+
+        .footer {
+            text-align: center;
+
+            color: #777;
+
+            font-size: 13px;
+
+            padding: 10px 0 25px;
+        }
+
+
+        /* =========================
+           RESPONSIVE
+        ========================= */
+
+        @media (max-width: 950px) {
+
+            .stats-grid,
+            .analytics-grid {
+                grid-template-columns:
+                    repeat(2, 1fr);
+            }
+
+            .button-grid {
+                grid-template-columns:
+                    repeat(2, 1fr);
+            }
+
+        }
+
+
+        @media (max-width: 600px) {
+
+            .header {
+                padding: 18px 20px;
+
+                flex-direction: column;
+
+                gap: 15px;
+
+                text-align: center;
+            }
+
+            .header-left h1 {
+                font-size: 24px;
+            }
+
+            .container {
+                margin-top: 25px;
+
+                padding: 0 15px;
+            }
+
+            .stats-grid,
+            .analytics-grid,
+            .button-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .section {
+                padding: 20px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<!-- =========================
+     HEADER
+========================= -->
+
+<header class="header">
+
+    <div class="header-left">
+
+        <h1>
+            Admin Dashboard
+        </h1>
+
+        <p id="adminWelcome">
+            Welcome, Admin
+        </p>
+
+    </div>
+
+
+    <button
+        class="logout-btn"
+        onclick="logout()">
+
+        Logout
+
+    </button>
+
+</header>
+
+
+
+<!-- =========================
+     MAIN
+========================= -->
+
+<div class="container">
+
+
+    <!-- WELCOME -->
+
+    <div class="welcome-section">
+
+        <h2>
+            Dashboard Overview
+        </h2>
+
+        <p>
+            Monitor students, examinations,
+            questions and results from one place.
+        </p>
+
+    </div>
+
+
+
+    <!-- =========================
+         MAIN STATISTICS
+    ========================= -->
+
+    <div class="stats-grid">
+
+
+        <div class="stat-card">
+
+            <h3>
+                Total Students
+            </h3>
+
+            <div
+                class="number"
+                id="totalStudents">
+
+                ...
+
+            </div>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <h3>
+                Total Exams
+            </h3>
+
+            <div
+                class="number"
+                id="totalExams">
+
+                ...
+
+            </div>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <h3>
+                Total Questions
+            </h3>
+
+            <div
+                class="number"
+                id="totalQuestions">
+
+                ...
+
+            </div>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <h3>
+                Total Attempts
+            </h3>
+
+            <div
+                class="number"
+                id="totalResults">
+
+                ...
+
+            </div>
+
+        </div>
+
+
+    </div>
+
+
+
+    <!-- =========================
+         RESULT ANALYTICS
+    ========================= -->
+
+    <section class="section">
+
+        <h2 class="section-title">
+            Result Analytics
+        </h2>
+
+
+        <div class="analytics-grid">
+
+
+            <div class="analytics-card">
+
+                <h3>
+                    Passed
+                </h3>
+
+                <div
+                    class="analytics-value"
+                    id="passCount">
+
+                    ...
+
+                </div>
+
+            </div>
+
+
+            <div class="analytics-card">
+
+                <h3>
+                    Failed
+                </h3>
+
+                <div
+                    class="analytics-value"
+                    id="failCount">
+
+                    ...
+
+                </div>
+
+            </div>
+
+
+            <div class="analytics-card">
+
+                <h3>
+                    Average Percentage
+                </h3>
+
+                <div
+                    class="analytics-value"
+                    id="averagePercentage">
+
+                    ...
+
+                </div>
+
+            </div>
+
+
+            <div class="analytics-card">
+
+                <h3>
+                    Average Score
+                </h3>
+
+                <div
+                    class="analytics-value"
+                    id="averageScore">
+
+                    ...
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+    </section>
+
+
+
+    <!-- =========================
+         MANAGE SYSTEM
+    ========================= -->
+
+    <section class="section">
+
+        <h2 class="section-title">
+            Manage System
+        </h2>
+
+
+        <div class="button-grid">
+
+
+            <button
+                class="action-btn"
+                onclick="goTo('admin-create-exam.html')">
+
+                Create Exam
+
+            </button>
+
+
+            <button
+                class="action-btn"
+                onclick="goTo('admin-manage-exams.html')">
+
+                Manage Exams
+
+            </button>
+
+
+            <button
+                class="action-btn"
+                onclick="goTo('admin-add-question.html')">
+
+                Add Questions
+
+            </button>
+
+
+            <button
+                class="action-btn"
+                onclick="goTo('admin-manage-questions.html')">
+
+                Manage Questions
+
+            </button>
+
+
+            <button
+                class="action-btn"
+                onclick="goTo('admin-view-students.html')">
+
+                View Students
+
+            </button>
+
+
+            <button
+                class="action-btn"
+                onclick="goTo('admin-view-results.html')">
+
+                View Results
+
+            </button>
+
+
+        </div>
+
+    </section>
+
+
+    <div class="footer">
+
+        Online Examination System · Admin Panel
+
+    </div>
+
+
+</div>
+
+
+
+<script>
+
+
+    // ==========================================
+    // ADMIN NAME
+    // ==========================================
+
+    const adminName =
+        localStorage.getItem("adminName");
+
+
+    if (adminName) {
+
+        document.getElementById(
+            "adminWelcome"
+        ).innerText =
+            "Welcome, " + adminName;
+
+    }
+
+
+
+    // ==========================================
+    // NAVIGATION
+    // ==========================================
+
+    function goTo(page) {
+
+        window.location.href = page;
+
+    }
+
+
+
+    // ==========================================
+    // LOAD DASHBOARD DATA
+    // ==========================================
+
+    async function loadDashboardData() {
+
+        try {
+
+
+            // ==========================================
+            // STUDENTS
+            // ==========================================
+
+            const studentsResponse =
+                await fetch("/api/users");
+
+
+            if (!studentsResponse.ok) {
+
+                throw new Error(
+                    "Unable to load students"
+                );
+
+            }
+
+
+            const students =
+                await studentsResponse.json();
+
+
+            document.getElementById(
+                "totalStudents"
+            ).innerText =
+                students.length;
+
+
+
+            // ==========================================
+            // EXAMS
+            // ==========================================
+
+            const examsResponse =
+                await fetch("/api/exams");
+
+
+            if (!examsResponse.ok) {
+
+                throw new Error(
+                    "Unable to load exams"
+                );
+
+            }
+
+
+            const exams =
+                await examsResponse.json();
+
+
+            document.getElementById(
+                "totalExams"
+            ).innerText =
+                exams.length;
+
+
+
+            // ==========================================
+            // QUESTIONS
+            // ==========================================
+
+            const questionsResponse =
+                await fetch("/api/questions");
+
+
+            if (!questionsResponse.ok) {
+
+                throw new Error(
+                    "Unable to load questions"
+                );
+
+            }
+
+
+            const questions =
+                await questionsResponse.json();
+
+
+            document.getElementById(
+                "totalQuestions"
+            ).innerText =
+                questions.length;
+
+
+
+            // ==========================================
+            // RESULTS
+            // ==========================================
+
+            const resultsResponse =
+                await fetch(
+                    "/api/results/details"
+                );
+
+
+            if (!resultsResponse.ok) {
+
+                throw new Error(
+                    "Unable to load results"
+                );
+
+            }
+
+
+            const results =
+                await resultsResponse.json();
+
+
+            document.getElementById(
+                "totalResults"
+            ).innerText =
+                results.length;
+
+
+
+            // ==========================================
+            // PASS / FAIL
+            // ==========================================
+
+            let passCount = 0;
+
+            let failCount = 0;
+
+
+            results.forEach(
+                result => {
+
+                    if (
+                        result.status === "Pass"
+                    ) {
+
+                        passCount++;
+
+                    }
+
+                    else if (
+                        result.status === "Fail"
+                    ) {
+
+                        failCount++;
+
+                    }
+
+                }
+            );
+
+
+            document.getElementById(
+                "passCount"
+            ).innerText =
+                passCount;
+
+
+            document.getElementById(
+                "failCount"
+            ).innerText =
+                failCount;
+
+
+
+            // ==========================================
+            // AVERAGE PERCENTAGE
+            // ==========================================
+
+            let averagePercentage = 0;
+
+
+            if (results.length > 0) {
+
+                const totalPercentage =
+                    results.reduce(
+                        (sum, result) =>
+                            sum +
+                            Number(
+                                result.percentage
+                            ),
+                        0
+                    );
+
+
+                averagePercentage =
+                    totalPercentage /
+                    results.length;
+
+            }
+
+
+            document.getElementById(
+                "averagePercentage"
+            ).innerText =
+                averagePercentage.toFixed(1)
+                + "%";
+
+
+
+            // ==========================================
+            // AVERAGE SCORE
+            // ==========================================
+
+            let averageScore = 0;
+
+
+            if (results.length > 0) {
+
+                const totalScore =
+                    results.reduce(
+                        (sum, result) =>
+                            sum +
+                            Number(
+                                result.score
+                            ),
+                        0
+                    );
+
+
+                averageScore =
+                    totalScore /
+                    results.length;
+
+            }
+
+
+            document.getElementById(
+                "averageScore"
+            ).innerText =
+                averageScore.toFixed(1);
+
+        }
+
+
+        catch (error) {
+
+            console.error(
+                "Dashboard error:",
+                error
+            );
+
+
+            document.getElementById(
+                "totalStudents"
+            ).innerText = "-";
+
+
+            document.getElementById(
+                "totalExams"
+            ).innerText = "-";
+
+
+            document.getElementById(
+                "totalQuestions"
+            ).innerText = "-";
+
+
+            document.getElementById(
+                "totalResults"
+            ).innerText = "-";
+
+
+            document.getElementById(
+                "passCount"
+            ).innerText = "-";
+
+
+            document.getElementById(
+                "failCount"
+            ).innerText = "-";
+
+
+            document.getElementById(
+                "averagePercentage"
+            ).innerText = "-";
+
+
+            document.getElementById(
+                "averageScore"
+            ).innerText = "-";
+
+        }
+
+    }
+
+
+
+    // ==========================================
+    // LOGOUT
+    // ==========================================
+    async function logout() {
+
+        try {
+
+            await fetch("/api/auth/logout", {
+                method: "POST"
+            });
+
+        } catch (error) {
+
+            console.error(
+                "Logout error:",
+                 error
+            );
+
+        }
+
+        localStorage.removeItem("adminId");
+        localStorage.removeItem("adminName");
+        localStorage.removeItem("adminEmail");
+
+        window.location.href =
+            "/admin-login.html";
+    }
+
+
+    // ==========================================
+    // LOAD DATA
+    // ==========================================
+
+    loadDashboardData();
+
+
+</script>
+
+</body>
+
+</html>

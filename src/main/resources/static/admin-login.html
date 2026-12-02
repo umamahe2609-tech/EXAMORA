@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Login</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<div class="login-container">
+
+    <h2>Admin Login</h2>
+
+    <form id="adminLoginForm">
+
+        <input
+            type="email"
+            id="email"
+            placeholder="Admin Email"
+            required
+        >
+
+        <input
+            type="password"
+            id="password"
+            placeholder="Password"
+            required
+        >
+
+        <button type="submit">
+            Login
+        </button>
+
+    </form>
+
+    <p id="message"></p>
+
+</div>
+
+
+<script>
+
+document.getElementById("adminLoginForm").addEventListener(
+    "submit",
+    async function(event) {
+
+        event.preventDefault();
+
+        const email =
+            document.getElementById("email").value;
+
+        const password =
+            document.getElementById("password").value;
+
+        try {
+
+            /*
+             * STEP 1
+             * Authenticate the admin using the
+             * secure authentication endpoint.
+             */
+            const authResponse =
+                await fetch("/api/auth/login", {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        email: email,
+                        password: password
+                    })
+
+                });
+
+
+            /*
+             * If authentication fails
+             */
+            if (!authResponse.ok) {
+
+                document.getElementById("message").innerText =
+                    "Invalid email or password.";
+
+                return;
+            }
+
+
+            /*
+             * STEP 2
+             * Get admin information.
+             *
+             * This keeps the existing admin dashboard
+             * working with adminId, adminName and adminEmail.
+             */
+            const adminResponse =
+                await fetch("/api/admins");
+
+
+            if (!adminResponse.ok) {
+
+                document.getElementById("message").innerText =
+                    "Unable to get admin details.";
+
+                return;
+            }
+
+
+            const admins =
+                await adminResponse.json();
+
+
+            /*
+             * Find the admin who just logged in
+             */
+            const loggedInAdmin =
+                admins.find(
+                    admin => admin.email === email
+                );
+
+
+            if (!loggedInAdmin) {
+
+                document.getElementById("message").innerText =
+                    "Unable to find admin details.";
+
+                return;
+            }
+
+
+            /*
+             * STEP 3
+             * Store admin information for the
+             * existing admin dashboard.
+             */
+            localStorage.setItem(
+                "adminId",
+                loggedInAdmin.id
+            );
+
+            localStorage.setItem(
+                "adminName",
+                loggedInAdmin.name
+            );
+
+            localStorage.setItem(
+                "adminEmail",
+                loggedInAdmin.email
+            );
+
+
+            /*
+             * STEP 4
+             * Open the admin dashboard.
+             */
+            window.location.href =
+                "admin-dashboard.html";
+
+
+        } catch (error) {
+
+            console.error(error);
+
+            document.getElementById("message").innerText =
+                "Unable to connect to server.";
+
+        }
+
+    }
+);
+
+</script>
+
+</body>
+</html>

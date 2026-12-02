@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - Online Exam Portal</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+    <header class="navbar">
+        <div class="nav-container">
+            <a th:href="@{/}" class="brand">
+                <span class="brand-icon">🎓</span>
+                <span>Online Exam Portal</span>
+            </a>
+            <ul class="nav-links">
+                <li><a th:href="@{/dashboard}" class="active">Dashboard</a></li>
+                <li><a th:href="@{/exams}">Available Exams</a></li>
+                <li><a th:href="@{/profile}">My Profile</a></li>
+                <li><a th:href="@{/logout}" class="btn btn-sm btn-secondary">Logout</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- Welcome Banner -->
+        <div class="card" style="background: linear-gradient(135deg, #2563eb, #1d4ed8); color: white; border: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                <div>
+                    <h1 style="font-size: 1.85rem; margin-bottom: 0.35rem;">
+                        Welcome back, <span th:text="${student != null ? student.name : 'Student'}">Student</span>! 👋
+                    </h1>
+                    <p style="opacity: 0.9; font-size: 1rem;">
+                        Logged in as: <strong th:text="${student != null ? student.email : ''}"></strong>
+                    </p>
+                </div>
+                <div>
+                    <a th:href="@{/exams}" class="btn" style="background: white; color: var(--primary); font-weight: bold;">
+                        📝 Take an Exam
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Overview Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon blue">📚</div>
+                <div class="stat-info">
+                    <h4>Available Exams</h4>
+                    <div class="stat-number" th:text="${totalExams}">0</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green">✅</div>
+                <div class="stat-info">
+                    <h4>Completed Exams</h4>
+                    <div class="stat-number" th:text="${completedExams}">0</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon amber">📈</div>
+                <div class="stat-info">
+                    <h4>Average Score</h4>
+                    <div class="stat-number">
+                        <span th:text="${averageScore}">0.0</span>%
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Available Exams Section -->
+        <div class="card">
+            <div class="card-header">
+                <h2>Ready for an Assessment?</h2>
+                <a th:href="@{/exams}" class="btn btn-sm btn-outline">View All &rarr;</a>
+            </div>
+
+            <div th:if="${#lists.isEmpty(exams)}" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                <p>No exams are currently available. Check back soon!</p>
+            </div>
+
+            <div class="exam-grid" th:unless="${#lists.isEmpty(exams)}">
+                <div th:each="exam : ${exams}" class="exam-item-card">
+                    <div>
+                        <h3 class="exam-title" th:text="${exam.title}">Exam Title</h3>
+                        <p class="exam-desc" th:text="${exam.description}">Exam Description</p>
+                    </div>
+                    <div>
+                        <div class="exam-meta">
+                            <span class="badge badge-warning">
+                                ⏱️ <span th:text="${exam.duration}">15</span> mins
+                            </span>
+                        </div>
+                        <a th:href="@{'/exam/' + ${exam.id}}" class="btn btn-primary btn-block">
+                            Start Exam &rarr;
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Results Section -->
+        <div class="card">
+            <div class="card-header">
+                <h2>Your Recent Results</h2>
+                <a th:href="@{/profile}" class="btn btn-sm btn-outline">Full History &rarr;</a>
+            </div>
+
+            <div th:if="${#lists.isEmpty(recentResults)}" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                <p>You haven't completed any exams yet. Start by taking one from the list above!</p>
+            </div>
+
+            <div class="table-responsive" th:unless="${#lists.isEmpty(recentResults)}">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Exam Name</th>
+                            <th>Date &amp; Time</th>
+                            <th>Score</th>
+                            <th>Percentage</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="res : ${recentResults}">
+                            <td><strong th:text="${res.examTitle}">Exam Name</strong></td>
+                            <td th:text="${res.resultDate != null ? #temporals.format(res.resultDate, 'dd-MMM-yyyy HH:mm') : '-'}">Date</td>
+                            <td>
+                                <span th:text="${res.score}">0</span> / <span th:text="${res.totalQuestions}">0</span>
+                            </td>
+                            <td>
+                                <span th:text="${#numbers.formatDecimal(res.percentage, 1, 1)}">0.0</span>%
+                            </td>
+                            <td>
+                                <span th:if="${res.status == 'Pass'}" class="badge badge-success">PASSED</span>
+                                <span th:unless="${res.status == 'Pass'}" class="badge badge-danger">FAILED</span>
+                            </td>
+                            <td>
+                                <a th:href="@{'/result/' + ${res.resultId}}" class="btn btn-sm btn-secondary">
+                                    View Result
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2026 Online Examination System.</p>
+    </footer>
+
+</body>
+</html>

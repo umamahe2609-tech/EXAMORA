@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>View Results</title>
+
+    <link rel="stylesheet"
+          href="/css/style.css">
+
+    <style>
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: #1f3c88;
+            color: white;
+            padding: 18px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+        }
+
+        .navbar h2 {
+            margin: 0;
+            font-size: 23px;
+        }
+
+        .navbar span {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .dashboard-container {
+            max-width: 1150px;
+            margin: 35px auto;
+            padding: 0 20px 40px;
+        }
+
+        .page-header {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .page-header h1 {
+            margin: 0 0 8px;
+            color: #1f3c88;
+            font-size: 28px;
+        }
+
+        .page-header p {
+            margin: 0;
+            color: #666;
+            line-height: 1.5;
+        }
+
+        /* SUMMARY */
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .summary-card h3 {
+            margin: 0;
+            color: #666;
+            font-size: 14px;
+            font-weight: normal;
+        }
+
+        .summary-number {
+            margin-top: 10px;
+            font-size: 30px;
+            font-weight: bold;
+            color: #1f3c88;
+        }
+
+        .summary-card.passed .summary-number {
+            color: #218838;
+        }
+
+        .summary-card.failed .summary-number {
+            color: #d9534f;
+        }
+
+        /* RESULTS */
+
+        .results-section {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .results-section h2 {
+            margin-top: 0;
+            margin-bottom: 20px;
+            color: #222;
+            font-size: 21px;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 950px;
+        }
+
+        .results-table th {
+            background: #1f3c88;
+            color: white;
+            padding: 14px 12px;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        .results-table td {
+            padding: 14px 12px;
+            border-bottom: 1px solid #e5e5e5;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .results-table tr:hover {
+            background: #f7f9fd;
+        }
+
+        .score {
+            font-weight: bold;
+            color: #1f3c88;
+        }
+
+        .percentage {
+            font-weight: bold;
+        }
+
+        .result-date {
+            white-space: nowrap;
+            color: #555;
+        }
+
+        /* STATUS */
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .pass {
+            background: #e7f6ec;
+            color: #218838;
+        }
+
+        .fail {
+            background: #fdeaea;
+            color: #d9534f;
+        }
+
+        /* MESSAGE */
+
+        .message-box {
+            text-align: center;
+            padding: 35px 20px;
+            color: #666;
+            background: #f8f9fb;
+            border-radius: 8px;
+            border: 1px solid #e5e5e5;
+        }
+
+        /* BUTTON */
+
+        .back-button {
+            display: block;
+            margin: 25px auto 0;
+            padding: 12px 25px;
+            background: #1f3c88;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .back-button:hover {
+            background: #162d68;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 850px) {
+
+            .summary-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+        }
+
+        @media (max-width: 600px) {
+
+            .navbar {
+                padding: 15px 20px;
+            }
+
+            .navbar h2 {
+                font-size: 18px;
+            }
+
+            .dashboard-container {
+                margin: 20px auto;
+                padding: 0 12px 30px;
+            }
+
+            .page-header {
+                padding: 20px;
+            }
+
+            .page-header h1 {
+                font-size: 23px;
+            }
+
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .results-section {
+                padding: 18px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- NAVBAR -->
+
+    <div class="navbar">
+
+        <div>
+
+            <h2>
+                Online Exam System
+            </h2>
+
+            <span>
+                Admin Panel
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <!-- MAIN -->
+
+    <div class="dashboard-container">
+
+
+        <!-- HEADER -->
+
+        <div class="page-header">
+
+            <h1>
+                Student Results
+            </h1>
+
+            <p>
+                View examination results, scores,
+                percentages, status and attempt date.
+            </p>
+
+        </div>
+
+
+        <!-- SUMMARY -->
+
+        <div class="summary-grid">
+
+
+            <div class="summary-card">
+
+                <h3>
+                    Total Results
+                </h3>
+
+                <div
+                    id="totalResults"
+                    class="summary-number">
+
+                    0
+
+                </div>
+
+            </div>
+
+
+            <div class="summary-card passed">
+
+                <h3>
+                    Passed
+                </h3>
+
+                <div
+                    id="passCount"
+                    class="summary-number">
+
+                    0
+
+                </div>
+
+            </div>
+
+
+            <div class="summary-card failed">
+
+                <h3>
+                    Failed
+                </h3>
+
+                <div
+                    id="failCount"
+                    class="summary-number">
+
+                    0
+
+                </div>
+
+            </div>
+
+
+            <div class="summary-card">
+
+                <h3>
+                    Average Percentage
+                </h3>
+
+                <div
+                    id="averagePercentage"
+                    class="summary-number">
+
+                    0%
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+
+        <!-- RESULTS -->
+
+        <div class="results-section">
+
+            <h2>
+                Examination Results
+            </h2>
+
+
+            <div id="resultList">
+
+                <div class="message-box">
+
+                    Loading results...
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- BACK -->
+
+        <button
+            class="back-button"
+            onclick="goBack()">
+
+            ← Back to Dashboard
+
+        </button>
+
+
+    </div>
+
+
+    <script>
+
+
+        // ==========================================
+        // FORMAT DATE
+        // ==========================================
+
+        function formatDate(dateValue) {
+
+            if (!dateValue) {
+
+                return "N/A";
+
+            }
+
+
+            const date =
+                new Date(dateValue);
+
+
+            if (isNaN(date.getTime())) {
+
+                return "N/A";
+
+            }
+
+
+            return date.toLocaleString(
+                "en-IN",
+                {
+                    day: "2-digit",
+                    month: "2-digit",
+                    year: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit"
+                }
+            );
+
+        }
+
+
+        // ==========================================
+        // LOAD RESULTS
+        // ==========================================
+
+        async function loadResults() {
+
+
+            try {
+
+
+                const response =
+                    await fetch(
+                        "/api/results/details"
+                    );
+
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        "Failed to load results"
+                    );
+
+                }
+
+
+                const results =
+                    await response.json();
+
+
+                const resultList =
+                    document.getElementById(
+                        "resultList"
+                    );
+
+
+                // ==========================================
+                // NO RESULTS
+                // ==========================================
+
+                if (
+                    !results ||
+                    results.length === 0
+                ) {
+
+
+                    document.getElementById(
+                        "totalResults"
+                    ).innerText = "0";
+
+
+                    document.getElementById(
+                        "passCount"
+                    ).innerText = "0";
+
+
+                    document.getElementById(
+                        "failCount"
+                    ).innerText = "0";
+
+
+                    document.getElementById(
+                        "averagePercentage"
+                    ).innerText = "0%";
+
+
+                    resultList.innerHTML = `
+
+                        <div class="message-box">
+
+                            No examination results found.
+
+                        </div>
+
+                    `;
+
+
+                    return;
+
+                }
+
+
+                // ==========================================
+                // SUMMARY CALCULATION
+                // ==========================================
+
+                let passed = 0;
+
+                let failed = 0;
+
+                let totalPercentage = 0;
+
+
+                results.forEach(
+                    result => {
+
+
+                        if (
+                            result.status === "Pass"
+                        ) {
+
+                            passed++;
+
+                        }
+
+
+                        if (
+                            result.status === "Fail"
+                        ) {
+
+                            failed++;
+
+                        }
+
+
+                        totalPercentage +=
+                            Number(
+                                result.percentage
+                            ) || 0;
+
+                    }
+                );
+
+
+                const averagePercentage =
+                    totalPercentage /
+                    results.length;
+
+
+                // ==========================================
+                // DISPLAY SUMMARY
+                // ==========================================
+
+                document.getElementById(
+                    "totalResults"
+                ).innerText =
+                    results.length;
+
+
+                document.getElementById(
+                    "passCount"
+                ).innerText =
+                    passed;
+
+
+                document.getElementById(
+                    "failCount"
+                ).innerText =
+                    failed;
+
+
+                document.getElementById(
+                    "averagePercentage"
+                ).innerText =
+                    averagePercentage.toFixed(2)
+                    + "%";
+
+
+                // ==========================================
+                // CREATE TABLE
+                // ==========================================
+
+                resultList.innerHTML = `
+
+                    <div class="table-wrapper">
+
+                        <table class="results-table">
+
+                            <thead>
+
+                                <tr>
+
+                                    <th>
+                                        Result ID
+                                    </th>
+
+                                    <th>
+                                        Student Name
+                                    </th>
+
+                                    <th>
+                                        Email
+                                    </th>
+
+                                    <th>
+                                        Exam
+                                    </th>
+
+                                    <th>
+                                        Score
+                                    </th>
+
+                                    <th>
+                                        Percentage
+                                    </th>
+
+                                    <th>
+                                        Status
+                                    </th>
+
+                                    <th>
+                                        Attempt Date & Time
+                                    </th>
+
+                                </tr>
+
+                            </thead>
+
+                            <tbody
+                                id="resultTableBody">
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                `;
+
+
+                const tableBody =
+                    document.getElementById(
+                        "resultTableBody"
+                    );
+
+
+                // ==========================================
+                // ADD RESULTS
+                // ==========================================
+
+                results.forEach(
+                    result => {
+
+
+                        const row =
+                            document.createElement(
+                                "tr"
+                            );
+
+
+                        const percentage =
+                            (
+                                Number(
+                                    result.percentage
+                                ) || 0
+                            ).toFixed(2);
+
+
+                        const statusClass =
+                            result.status === "Pass"
+                                ? "pass"
+                                : "fail";
+
+
+                        const formattedDate =
+                            formatDate(
+                                result.resultDate
+                            );
+
+
+                        row.innerHTML = `
+
+                            <td>
+                                ${result.resultId}
+                            </td>
+
+                            <td>
+                                <strong>
+                                    ${result.studentName}
+                                </strong>
+                            </td>
+
+                            <td>
+                                ${result.studentEmail}
+                            </td>
+
+                            <td>
+                                ${result.examTitle}
+                            </td>
+
+                            <td class="score">
+                                ${result.score}
+                                /
+                                ${result.totalQuestions}
+                            </td>
+
+                            <td class="percentage">
+                                ${percentage}%
+                            </td>
+
+                            <td>
+
+                                <span
+                                    class="status-badge ${statusClass}">
+
+                                    ${result.status}
+
+                                </span>
+
+                            </td>
+
+                            <td class="result-date">
+
+                                ${formattedDate}
+
+                            </td>
+
+                        `;
+
+
+                        tableBody.appendChild(
+                            row
+                        );
+
+                    }
+                );
+
+
+            }
+
+
+            catch (error) {
+
+
+                console.error(
+                    "Result loading error:",
+                    error
+                );
+
+
+                document.getElementById(
+                    "resultList"
+                ).innerHTML = `
+
+                    <div class="message-box">
+
+                        Unable to connect to server.
+
+                    </div>
+
+                `;
+
+            }
+
+        }
+
+
+        // ==========================================
+        // BACK TO DASHBOARD
+        // ==========================================
+
+        function goBack() {
+
+            window.location.href =
+                "admin-dashboard.html";
+
+        }
+
+
+        // ==========================================
+        // LOAD PAGE
+        // ==========================================
+
+        loadResults();
+
+
+    </script>
+
+
+</body>
+
+</html>

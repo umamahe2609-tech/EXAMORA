@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Online Exam</title>
+
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f7fb;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .exam-container {
+            max-width: 900px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .exam-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .exam-header h1 {
+            color: #1f3c88;
+        }
+
+        .exam-header h2 {
+            margin-bottom: 10px;
+        }
+
+        .timer {
+            margin-top: 20px;
+            padding: 12px;
+            background: #1f3c88;
+            color: white;
+            border-radius: 8px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .question {
+            margin-bottom: 25px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            background: #fafafa;
+        }
+
+        .question h3 {
+            margin-bottom: 15px;
+        }
+
+        .question label {
+            display: block;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .question label:hover {
+            background: #f0f3fa;
+        }
+
+        .question input {
+            margin-right: 10px;
+        }
+
+        #submitButton {
+            width: 100%;
+            padding: 15px;
+            background: #1f3c88;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        #submitButton:hover {
+            background: #162d68;
+        }
+
+        #message {
+            text-align: center;
+            color: #d9534f;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+    <div class="exam-container">
+
+        <div class="exam-header">
+
+            <h1>Online Exam System</h1>
+
+            <h2 id="examTitle">
+                Loading Exam...
+            </h2>
+
+            <p id="examDescription"></p>
+
+            <div class="timer">
+
+                Time Remaining:
+
+                <span id="timer">
+                    10:00
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div id="questionContainer">
+
+            <p>
+                Loading questions...
+            </p>
+
+        </div>
+
+
+        <button
+            id="submitButton"
+            onclick="submitExam()"
+            style="display: none;"
+        >
+
+            Submit Exam
+
+        </button>
+
+
+        <p id="message"></p>
+
+    </div>
+
+
+    <script>
+
+        // =========================================
+        // GET EXAM ID FROM URL
+        // =========================================
+
+        const urlParams =
+            new URLSearchParams(
+                window.location.search
+            );
+
+        const examId =
+            urlParams.get("examId");
+
+
+        // =========================================
+        // CHECK LOGIN
+        // =========================================
+        //
+        // We still use userId here only to check
+        // whether the existing frontend login data
+        // is present.
+        //
+        // IMPORTANT:
+        // We do NOT send this userId to the backend
+        // during exam submission.
+        //
+
+        const userId =
+            localStorage.getItem("userId");
+
+
+        let questions = [];
+
+        let answers = {};
+
+        let timeLeft = 10 * 60;
+
+        let timerInterval;
+
+        let examSubmitted = false;
+
+
+        // =========================================
+        // CHECK USER LOGIN
+        // =========================================
+
+        if (!userId) {
+
+            window.location.href =
+                "/login.html";
+
+        }
+
+
+        // =========================================
+        // LOAD EXAM
+        // =========================================
+
+        async function loadExam() {
+
+            if (!examId) {
+
+                document.getElementById(
+                    "message"
+                ).innerText =
+                    "Exam ID is missing.";
+
+                return;
+
+            }
+
+
+            try {
+
+                // ---------------------------------
+                // Load exam details
+                // ---------------------------------
+
+                const examResponse =
+                    await fetch(
+                        "/api/exams/" + examId
+                    );
+
+
+                if (examResponse.ok) {
+
+                    const exam =
+                        await examResponse.json();
+
+
+                    document.getElementById(
+                        "examTitle"
+                    ).innerText =
+                        exam.title;
+
+
+                    document.getElementById(
+                        "examDescription"
+                    ).innerText =
+                        exam.description;
+
+
+                    // ---------------------------------
+                    // Use database duration
+                    // ---------------------------------
+
+                    if (
+                        exam.duration &&
+                        exam.duration > 0
+                    ) {
+
+                        timeLeft =
+                            exam.duration * 60;
+
+                    }
+
+                }
+
+
+                // ---------------------------------
+                // Load questions
+                // ---------------------------------
+
+                const questionResponse =
+                    await fetch(
+                        "/api/questions/exam/" +
+                        examId
+                    );
+
+
+                if (!questionResponse.ok) {
+
+                    throw new Error(
+                        "Unable to load questions"
+                    );
+
+                }
+
+
+                questions =
+                    await questionResponse.json();
+
+
+                displayQuestions();
+
+
+                // ---------------------------------
+                // Start timer
+                // ---------------------------------
+
+                startTimer();
+
+
+            } catch (error) {
+
+                console.error(error);
+
+
+                document.getElementById(
+                    "questionContainer"
+                ).innerHTML =
+                    "<p>Unable to load exam questions.</p>";
+
+            }
+
+        }
+
+
+        // =========================================
+        // DISPLAY QUESTIONS
+        // =========================================
+
+        function displayQuestions() {
+
+            const container =
+                document.getElementById(
+                    "questionContainer"
+                );
+
+
+            container.innerHTML = "";
+
+
+            if (questions.length === 0) {
+
+                container.innerHTML =
+                    "<p>No questions available for this exam.</p>";
+
+                return;
+
+            }
+
+
+            questions.forEach(
+                (question, index) => {
+
+                    const questionDiv =
+                        document.createElement(
+                            "div"
+                        );
+
+
+                    questionDiv.className =
+                        "question";
+
+
+                    questionDiv.innerHTML = `
+
+                        <h3>
+                            ${index + 1}.
+                            ${question.questionText}
+                        </h3>
+
+
+                        <label>
+
+                            <input
+                                type="radio"
+                                name="question${question.id}"
+                                value="A"
+                                onchange="saveAnswer(
+                                    ${question.id},
+                                    'A'
+                                )"
+                            >
+
+                            A. ${question.optionA}
+
+                        </label>
+
+
+                        <label>
+
+                            <input
+                                type="radio"
+                                name="question${question.id}"
+                                value="B"
+                                onchange="saveAnswer(
+                                    ${question.id},
+                                    'B'
+                                )"
+                            >
+
+                            B. ${question.optionB}
+
+                        </label>
+
+
+                        <label>
+
+                            <input
+                                type="radio"
+                                name="question${question.id}"
+                                value="C"
+                                onchange="saveAnswer(
+                                    ${question.id},
+                                    'C'
+                                )"
+                            >
+
+                            C. ${question.optionC}
+
+                        </label>
+
+
+                        <label>
+
+                            <input
+                                type="radio"
+                                name="question${question.id}"
+                                value="D"
+                                onchange="saveAnswer(
+                                    ${question.id},
+                                    'D'
+                                )"
+                            >
+
+                            D. ${question.optionD}
+
+                        </label>
+
+                    `;
+
+
+                    container.appendChild(
+                        questionDiv
+                    );
+
+                }
+            );
+
+
+            document.getElementById(
+                "submitButton"
+            ).style.display = "block";
+
+        }
+
+
+        // =========================================
+        // SAVE ANSWER
+        // =========================================
+
+        function saveAnswer(
+            questionId,
+            answer
+        ) {
+
+            answers[questionId] =
+                answer;
+
+
+            console.log(
+                "Answer saved:",
+                questionId,
+                answer
+            );
+
+        }
+
+
+        // =========================================
+        // TIMER
+        // =========================================
+
+        function startTimer() {
+
+            updateTimerDisplay();
+
+
+            timerInterval =
+                setInterval(
+                    () => {
+
+                        timeLeft--;
+
+
+                        updateTimerDisplay();
+
+
+                        if (
+                            timeLeft <= 0
+                        ) {
+
+                            clearInterval(
+                                timerInterval
+                            );
+
+
+                            alert(
+                                "Time is up! Your exam will be submitted automatically."
+                            );
+
+
+                            submitExam();
+
+                        }
+
+                    },
+                    1000
+                );
+
+        }
+
+
+        function updateTimerDisplay() {
+
+            const minutes =
+                Math.floor(
+                    timeLeft / 60
+                );
+
+
+            const seconds =
+                timeLeft % 60;
+
+
+            document.getElementById(
+                "timer"
+            ).innerText =
+
+                String(minutes).padStart(
+                    2,
+                    "0"
+                )
+
+                +
+
+                ":"
+
+                +
+
+                String(seconds).padStart(
+                    2,
+                    "0"
+                );
+
+        }
+
+
+        // =========================================
+        // SUBMIT EXAM
+        // =========================================
+
+        async function submitExam() {
+
+            // Prevent duplicate submission
+            if (examSubmitted) {
+
+                return;
+
+            }
+
+
+            if (questions.length === 0) {
+
+                alert(
+                    "There are no questions to submit."
+                );
+
+                return;
+
+            }
+
+
+            examSubmitted = true;
+
+
+            clearInterval(
+                timerInterval
+            );
+
+
+            // -------------------------------------
+            // Create answer map
+            // -------------------------------------
+
+            const answerMap = {};
+
+
+            questions.forEach(
+                question => {
+
+                    answerMap[
+                        question.id
+                    ] =
+                        answers[
+                            question.id
+                        ] || "";
+
+                }
+            );
+
+
+            // =====================================
+            // SECURITY CHANGE
+            // =====================================
+            //
+            // DO NOT send userId here.
+            //
+            // The backend gets the logged-in user's
+            // identity from the Spring Security
+            // session.
+            //
+
+            const submitData = {
+
+                examId:
+                    Number(examId),
+
+                answers:
+                    answerMap
+
+            };
+
+
+            console.log(
+                "Submitting:",
+                submitData
+            );
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        "/api/results/submit",
+                        {
+
+                            method: "POST",
+
+                            headers: {
+
+                                "Content-Type":
+                                    "application/json"
+
+                            },
+
+                            body:
+                                JSON.stringify(
+                                    submitData
+                                )
+
+                        }
+                    );
+
+
+                if (!response.ok) {
+
+                    const errorText =
+                        await response.text();
+
+
+                    console.error(
+                        "Submit error:",
+                        errorText
+                    );
+
+
+                    throw new Error(
+                        "Failed to submit exam"
+                    );
+
+                }
+
+
+                const result =
+                    await response.json();
+
+
+                console.log(
+                    "Exam result:",
+                    result
+                );
+
+
+                localStorage.setItem(
+                    "examResult",
+                    JSON.stringify(result)
+                );
+
+
+                window.location.href =
+                    "/result.html";
+
+
+            } catch (error) {
+
+                console.error(error);
+
+
+                examSubmitted = false;
+
+
+                document.getElementById(
+                    "message"
+                ).innerText =
+                    "Failed to submit exam. Please try again.";
+
+            }
+
+        }
+
+
+        // =========================================
+        // START LOADING EXAM
+        // =========================================
+
+        loadExam();
+
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Exams - Admin Portal</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+    <header class="navbar" style="border-bottom: 2px solid var(--primary);">
+        <div class="nav-container">
+            <a th:href="@{/admin/dashboard}" class="brand">
+                <span class="brand-icon">🛡️</span>
+                <span>Admin Portal</span>
+            </a>
+            <ul class="nav-links">
+                <li><a th:href="@{/admin/dashboard}">Dashboard</a></li>
+                <li><a th:href="@{/admin/exams}" class="active">Manage Exams</a></li>
+                <li><a th:href="@{/admin/questions}">Manage Questions</a></li>
+                <li><a th:href="@{/admin/results}">Student Results</a></li>
+                <li><a th:href="@{/logout}" class="btn btn-sm btn-secondary">Logout</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- Alerts -->
+        <div th:if="${success}" class="alert alert-success">
+            <span>✅</span>
+            <span th:text="${success}"></span>
+        </div>
+        <div th:if="${error}" class="alert alert-danger">
+            <span>⚠️</span>
+            <span th:text="${error}"></span>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 2rem; align-items: start;">
+
+            <!-- Form: Add New Exam -->
+            <div class="card">
+                <h3 style="margin-bottom: 1.25rem; color: var(--text-main);">➕ Create New Exam</h3>
+                <form th:action="@{/admin/exams/add}" method="post">
+                    <div class="form-group">
+                        <label class="form-label" for="title">Exam Title</label>
+                        <input type="text" id="title" name="title" class="form-control" placeholder="e.g. Java Spring Boot Basics" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="duration">Duration (Minutes)</label>
+                        <input type="number" id="duration" name="duration" class="form-control" placeholder="e.g. 15" min="1" max="180" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="description">Exam Description</label>
+                        <textarea id="description" name="description" class="form-control" placeholder="Brief explanation of exam topics..." required></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block">Save Exam</button>
+                </form>
+            </div>
+
+            <!-- List: Existing Exams -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>Existing Examinations</h3>
+                    <span class="badge badge-primary" th:text="${#lists.size(exams)} + ' Total'">0 Total</span>
+                </div>
+
+                <div th:if="${#lists.isEmpty(exams)}" style="text-align: center; padding: 2.5rem; color: var(--text-muted);">
+                    <p>No exams created yet. Use the form on the left to add one.</p>
+                </div>
+
+                <div class="table-responsive" th:unless="${#lists.isEmpty(exams)}">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Duration</th>
+                                <th>Questions</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="exam : ${exams}">
+                                <td>
+                                    <strong th:text="${exam.title}">Exam Title</strong>
+                                    <div style="font-size: 0.85rem; color: var(--text-muted);" th:text="${exam.description}">Desc</div>
+                                </td>
+                                <td>
+                                    <span class="badge badge-warning" th:text="${exam.duration} + ' mins'">15 mins</span>
+                                </td>
+                                <td>
+                                    <span class="badge badge-primary" th:text="${questionCounts.get(exam.id) != null ? questionCounts.get(exam.id) : 0}">0</span>
+                                </td>
+                                <td>
+                                    <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                        <a th:href="@{'/admin/questions?examId=' + ${exam.id}}" class="btn btn-sm btn-outline">
+                                            Questions
+                                        </a>
+                                        <form th:action="@{'/admin/exams/delete/' + ${exam.id}}" method="post" onsubmit="return confirm('Deleting this exam will delete all associated questions. Proceed?');">
+                                            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2026 Online Examination System &bull; Admin Portal</p>
+    </footer>
+
+</body>
+</html>

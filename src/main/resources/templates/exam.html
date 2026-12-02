@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${exam.title} + ' - Live Examination'">Exam - Online Exam Portal</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .option-label {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            cursor: pointer;
+            user-select: none;
+        }
+        .option-letter {
+            font-weight: 700;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #f1f5f9;
+            color: #475569;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 0.75rem;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+        .option-item:has(input:checked) {
+            border-color: var(--primary);
+            background-color: var(--primary-light);
+        }
+        .option-item:has(input:checked) .option-letter {
+            background-color: var(--primary);
+            color: #ffffff;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sticky Exam Header Banner with Countdown Timer -->
+    <header class="navbar" style="border-bottom: 2px solid var(--primary);">
+        <div class="nav-container">
+            <div>
+                <strong style="color: var(--primary); font-size: 1.15rem;" th:text="${exam.title}">Exam Title</strong>
+                <div style="font-size: 0.85rem; color: var(--text-muted);">
+                    <span th:text="${#lists.size(questions)}">5</span> Total Questions &bull; Timed Session
+                </div>
+            </div>
+
+            <!-- Live Timer Badge -->
+            <div id="timerBox" class="timer-box">
+                <span>⏱️</span>
+                <span>Time Left: </span>
+                <span id="timerDisplay">--:--</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Exam Container -->
+    <main class="main-content">
+
+        <!-- Exam Instructions Card -->
+        <div class="alert alert-info" style="margin-bottom: 2rem;">
+            <span>💡</span>
+            <div>
+                <strong>Instructions:</strong> Select one option for each question. When finished, click <strong>"Submit Exam"</strong> below. If time expires, your answers will be automatically submitted.
+            </div>
+        </div>
+
+        <!-- No Questions Notice -->
+        <div th:if="${#lists.isEmpty(questions)}" class="card" style="text-align: center; padding: 3rem;">
+            <h3>No Questions Available</h3>
+            <p style="color: var(--text-muted); margin-bottom: 1rem;">This exam does not have any questions configured yet.</p>
+            <a th:href="@{/exams}" class="btn btn-secondary">Back to Exams</a>
+        </div>
+
+        <!-- Examination Form -->
+        <form th:unless="${#lists.isEmpty(questions)}"
+              id="examForm"
+              th:action="@{'/exam/' + ${exam.id} + '/submit'}"
+              method="post"
+              onsubmit="return confirmSubmission();">
+
+            <!-- Question Cards -->
+            <div th:each="q, iterStat : ${questions}" class="question-card" th:id="'q_' + ${q.id}">
+                <div class="question-header">
+                    <span class="question-number" th:text="'Question ' + ${iterStat.count} + ' of ' + ${#lists.size(questions)}">
+                        Question 1
+                    </span>
+                    <h3 class="question-text" th:text="${q.questionText}">Question text goes here?</h3>
+                </div>
+
+                <div class="options-list">
+                    <!-- Option A -->
+                    <label class="option-item option-label">
+                        <input type="radio" th:name="'answer_' + ${q.id}" value="A">
+                        <span class="option-letter">A</span>
+                        <span th:text="${q.optionA}">Option A</span>
+                    </label>
+
+                    <!-- Option B -->
+                    <label class="option-item option-label">
+                        <input type="radio" th:name="'answer_' + ${q.id}" value="B">
+                        <span class="option-letter">B</span>
+                        <span th:text="${q.optionB}">Option B</span>
+                    </label>
+
+                    <!-- Option C -->
+                    <label class="option-item option-label">
+                        <input type="radio" th:name="'answer_' + ${q.id}" value="C">
+                        <span class="option-letter">C</span>
+                        <span th:text="${q.optionC}">Option C</span>
+                    </label>
+
+                    <!-- Option D -->
+                    <label class="option-item option-label">
+                        <input type="radio" th:name="'answer_' + ${q.id}" value="D">
+                        <span class="option-letter">D</span>
+                        <span th:text="${q.optionD}">Option D</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Submit Section -->
+            <div class="card" style="text-align: center; padding: 2rem;">
+                <p style="color: var(--text-muted); margin-bottom: 1.25rem;">
+                    Please double-check all your chosen responses before completing your submission.
+                </p>
+                <div style="display: flex; justify-content: center; gap: 1rem;">
+                    <a th:href="@{/exams}" class="btn btn-secondary" onclick="return confirm('Are you sure you want to cancel? Any progress will be lost.');">
+                        Cancel Exam
+                    </a>
+                    <button type="submit" id="submitBtn" class="btn btn-success btn-lg">
+                        ✅ Submit Exam
+                    </button>
+                </div>
+            </div>
+
+        </form>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2026 Online Examination System &bull; Live Session</p>
+    </footer>
+
+    <!-- Countdown Timer & Form Submission Script -->
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        const durationMinutes = /*[[${durationMinutes}]]*/ 15;
+        let totalSeconds = durationMinutes * 60;
+        let isSubmitted = false;
+
+        const timerDisplay = document.getElementById("timerDisplay");
+        const timerBox = document.getElementById("timerBox");
+        const examForm = document.getElementById("examForm");
+
+        function updateTimer() {
+            if (totalSeconds <= 0) {
+                clearInterval(timerInterval);
+                timerDisplay.innerText = "00:00";
+                if (!isSubmitted) {
+                    isSubmitted = true;
+                    alert("⏰ Time is up! Your exam will now be submitted automatically.");
+                    examForm.submit();
+                }
+                return;
+            }
+
+            const minutes = Math.floor(totalSeconds / 60);
+            const seconds = totalSeconds % 60;
+
+            const formattedMinutes = minutes < 10 ? "0" + minutes : minutes;
+            const formattedSeconds = seconds < 10 ? "0" + seconds : seconds;
+
+            timerDisplay.innerText = formattedMinutes + ":" + formattedSeconds;
+
+            // Turn red if less than 2 minutes (120 seconds) left
+            if (totalSeconds <= 120) {
+                timerBox.classList.add("urgent");
+            }
+
+            totalSeconds--;
+        }
+
+        function confirmSubmission() {
+            if (isSubmitted) return false;
+            const confirmed = confirm("Are you sure you want to finish and submit your exam? You cannot change your answers after submission.");
+            if (confirmed) {
+                isSubmitted = true;
+                const submitBtn = document.getElementById("submitBtn");
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.innerText = "Submitting...";
+                }
+                return true;
+            }
+            return false;
+        }
+
+        // Initialize and start interval
+        updateTimer();
+        const timerInterval = setInterval(updateTimer, 1000);
+        /*]]>*/
+    </script>
+
+</body>
+</html>
